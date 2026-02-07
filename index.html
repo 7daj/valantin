@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>For My Love Noor ❤️</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #ffb6c1; /* خلفية زهرية */
+            background-image: url('https://www.transparenttextures.com/patterns/flowers.png');
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* كلمات الحب المتطايرة في الخلفية */
+        .bg-floating-text {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 1.2rem;
+            font-weight: 900;
+            pointer-events: none;
+            z-index: 1;
+            white-space: nowrap;
+        }
+
+        /* الكرت الرئيسي */
+        .card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            padding: 25px 15px;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(214, 51, 132, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            text-align: center;
+            width: 90%;
+            max-width: 380px;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        .image-box {
+            width: 100%;
+            height: 250px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            background: #fff;
+            border: 3px solid #ff69b4;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        h1 {
+            color: #d33f49;
+            font-size: 1.5rem;
+            margin: 0;
+            font-family: 'Pacifico', cursive;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.8rem;
+            margin-bottom: 20px;
+            display: block;
+            font-weight: bold;
+        }
+
+        .btns {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            min-height: 80px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-family: 'Cairo', sans-serif;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        #yesBtn { background: #4caf50; color: white; z-index: 15; }
+        #noBtn { background: #f44336; color: white; }
+
+        /* شاشة النجاح */
+        #success-screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff0f5;
+            z-index: 100;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        #success-screen h2 {
+            font-size: 2.2rem;
+            color: #ff1493;
+            font-family: 'Pacifico', cursive;
+            margin: 15px 0;
+        }
+
+        @keyframes floatUp {
+            from { transform: translateY(110vh) rotate(0deg); opacity: 1; }
+            to { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-container"></div>
+
+    <div class="card" id="mainCard">
+        <div class="image-box">
+            <img id="mainImage" src="https://i.postimg.cc/R6GmL0g9/Screenshot-2026-02-07-174647.png" alt="Noor">
+        </div>
+        
+        <h1 id="question">Will you be my Valentine this year?</h1>
+        <span class="subtitle">(There is no escape)</span>
+
+        <div class="btns">
+            <button id="yesBtn">Yes</button>
+            <button id="noBtn">No</button>
+        </div>
+    </div>
+
+    <div id="success-screen">
+        <div class="image-box" style="width: 280px; height: 280px;">
+            <img src="https://i.postimg.cc/LYvS3sxj/Screenshot-2026-02-07-174814.png" alt="Hamza and Noor">
+        </div>
+        <h2>I LOVE YOU! ❤️</h2>
+        <p style="font-size: 1.3rem; font-weight: 900; color: #333;">Your boyfriend, Hamza</p>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const mainImage = document.getElementById('mainImage');
+        const question = document.getElementById('question');
+        const mainCard = document.getElementById('mainCard');
+        const successScreen = document.getElementById('success-screen');
+
+        let noClickCount = 0;
+
+        // مصفوفة الصور والنصوص بناءً على طلبك
+        const stages = [
+            {
+                text: "Try again",
+                img: "https://i.postimg.cc/WFSVw45Z/Screenshot-2026-02-07-174724.png" // بسة معصبة 1
+            },
+            {
+                text: "This is the last try",
+                img: "https://i.postimg.cc/qhQrx71R/Screenshot-2026-02-07-174731.png" // بسة معصبة 2
+            },
+            {
+                text: "CALL MEEE",
+                img: "https://i.postimg.cc/5YpJStsB/Screenshot-2026-02-07-174743.png" // كلب معصب
+            }
+        ];
+
+        // منطق زر الـ No
+        noBtn.addEventListener('click', () => {
+            if (noClickCount < stages.length) {
+                question.innerText = stages[noClickCount].text;
+                mainImage.src = stages[noClickCount].img;
+                
+                // تكبير زر الـ Yes
+                let currentScale = 1 + ((noClickCount + 1) * 0.4);
+                yesBtn.style.transform = `scale(${currentScale})`;
+                
+                noClickCount++;
+            } else {
+                question.innerText = "CALL MEEE NOW!!!";
+            }
+        });
+
+        // منطق زر الـ Yes
+        yesBtn.addEventListener('click', () => {
+            mainCard.style.display = 'none';
+            successScreen.style.display = 'flex';
+            fireConfetti();
+        });
+
+        // تأثيرات الخلفية (I Love You & Noor)
+        function createFloatingText() {
+            const container = document.getElementById('bg-container');
+            const words = ["I Love You", "Noor", "❤️", "My Love", "Noor"];
+            
+            setInterval(() => {
+                const el = document.createElement('div');
+                el.className = 'bg-floating-text';
+                el.innerText = words[Math.floor(Math.random() * words.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.animation = `floatUp ${Math.random() * 5 + 5}s linear forwards`;
+                container.appendChild(el);
+                
+                setTimeout(() => el.remove(), 10000);
+            }, 800);
+        }
+        createFloatingText();
+
+        // مكتبة المتفجرات
+        function fireConfetti() {
+            var duration = 15 * 1000;
+            var animationEnd = Date.now() + duration;
+            var defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
+
+            function randomInRange(min, max) {
+              return Math.random() * (max - min) + min;
+            }
+
+            var interval = setInterval(function() {
+              var timeLeft = animationEnd - Date.now();
+              if (timeLeft <= 0) return clearInterval(interval);
+              var particleCount = 50 * (timeLeft / duration);
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+              confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+            }, 250);
+        }
+    </script>
+</body>
+</html>
